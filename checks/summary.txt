@@ -1,0 +1,9 @@
+All 256 even steps from 2 through 512 passed.
+Table 2 checked for all 14 printed steps.
+Direct heaps in the independent window/structure runs: 1262583608
+First 4096 rows in every column checked; row indices start at zero.
+Even-index core blocks checked: 7519694
+Odd-index core blocks checked: 7346382
+Largest onset in this range: 185596865 at a=236.
+All exact-onset calculations agreed with the direct finite-window certificate.
+The twice-odd formula agreed with the timing algorithm for all 1,000 odd b from 3 through 2,001.

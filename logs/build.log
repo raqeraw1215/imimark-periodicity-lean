@@ -1,0 +1,22 @@
+$ lake build
+✔ [754/772] Built Misere.Game (7.2s)
+✔ [755/772] Built Misere.Columns (8.4s)
+✔ [756/772] Built Misere.Core (5.5s)
+✔ [757/772] Built Misere.Orbits (5.7s)
+✔ [758/772] Built Misere.Transitions (5.8s)
+✔ [759/772] Built Misere.Dynamics (6.4s)
+✔ [760/772] Built Misere.Stability (6.3s)
+✔ [761/772] Built Misere.Period (6.1s)
+✔ [762/772] Built Misere.Times (6.1s)
+✔ [763/772] Built Misere.Certificate (6.3s)
+✔ [764/772] Built Misere.Minimality (6.4s)
+✔ [765/772] Built Misere.Powers (5.8s)
+✔ [766/772] Built Misere.Finite (5.9s)
+✔ [767/772] Built Misere.Onset (11s)
+✔ [768/772] Built Misere.Table2 (12s)
+✔ [769/772] Built Misere.TwiceOdd (6.3s)
+✔ [770/772] Built Misere.TwiceOddOnset (6.2s)
+✔ [771/772] Built Misere (4.9s)
+Build completed successfully (772 jobs).
+
+Exit status 0

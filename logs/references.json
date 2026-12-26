@@ -1,0 +1,50 @@
+{
+  "search_date": "2026-12-26",
+  "check": "Normalized titles matched on arXiv, DataCite and Crossref. Print metadata from Crossref. PDF hashes identify the copies read.",
+  "articles": [
+    {
+      "record": "https://arxiv.org/abs/1509.04199",
+      "title": "i-MARK: A New Subtraction Division Game",
+      "authors": [
+        "Éric Sopena"
+      ],
+      "journal": "Theoretical Computer Science",
+      "print_date": "2016-05",
+      "volume": "627",
+      "pages_or_article": "90-101",
+      "doi": "https://doi.org/10.1016/j.tcs.2016.03.002",
+      "metadata": "https://api.crossref.org/works/10.1016/j.tcs.2016.03.002",
+      "pdf_sha256": "11cee2eae22c33c5ae986806d62590fbe5ce274c5398785189eea0920d4cd336"
+    },
+    {
+      "record": "https://arxiv.org/abs/2007.00721",
+      "title": "Some i-Mark games",
+      "authors": [
+        "Oren Friman",
+        "Gabriel Nivasch"
+      ],
+      "journal": "Theoretical Computer Science",
+      "print_date": "2021-09",
+      "volume": "885",
+      "pages_or_article": "116-124",
+      "doi": "https://doi.org/10.1016/j.tcs.2021.06.032",
+      "metadata": "https://api.crossref.org/works/10.1016/j.tcs.2021.06.032",
+      "pdf_sha256": "c707ec8d4c2edc89ce89b7463ddf97dda0ade74212c7d1380bf6adc268360947"
+    },
+    {
+      "record": "https://arxiv.org/abs/2503.23196",
+      "title": "A convergence technique for the game i-Mark",
+      "authors": [
+        "Gabriel Nivasch",
+        "Oz Rubinstein"
+      ],
+      "journal": "Theoretical Computer Science",
+      "print_date": "2025-12",
+      "volume": "1057",
+      "pages_or_article": "115557",
+      "doi": "https://doi.org/10.1016/j.tcs.2025.115557",
+      "metadata": "https://api.crossref.org/works/10.1016/j.tcs.2025.115557",
+      "pdf_sha256": "2800416f454b074f3dbca1920395a641a990f760eb3afc53e5d6a595d1d1e79b"
+    }
+  ]
+}

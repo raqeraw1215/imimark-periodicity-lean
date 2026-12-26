@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Residue columns · Misère subtraction and division</title>
+<style>
+:root {
+  color-scheme:light dark;
+  --paper:light-dark(#fbfaf6,#121d26);
+  --ink:light-dark(#173753,#e3eef5);
+  --muted:light-dark(#4b6577,#aec4d4);
+  --line:light-dark(#cbd5d9,#405462);
+  --wash:light-dark(#edf3f4,#1e3240);
+  --teal:light-dark(#006f6d,#79d8c9);
+  --amber:light-dark(#984214,#ffac76);
+  --warm:light-dark(#f9eadc,#3f3028);
+  --cold:light-dark(#e0efea,#193e3d);
+}
+* {box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.52 system-ui,sans-serif}
+main{width:min(1180px,94%);margin:auto;padding:24px 14px}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,.figure,dd{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.034em;line-height:1.14}
+h2{font-size:25px;line-height:1.25}
+h3,.kicker,.tag,dt{font-size:11.5px;font-weight:650;letter-spacing:.11em;text-transform:uppercase}
+.kicker,dt,.muted,small{color:var(--muted)}
+a{color:var(--teal);text-underline-offset:4px}
+.top,.head,.choose,.tools,.foot,.pager,.knob,.examples{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top,.head,.choose,.foot,.pager{justify-content:space-between}
+.top{padding-block:0 14px;border-bottom:1px solid var(--ink);margin-bottom:23px}
+.top a{font-size:13px}
+.head{align-items:end}
+.head p{margin-top:6px}
+button,select,input{font:inherit;line-height:1.3;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:5px;min-height:36px;padding:6px 10px;max-width:100%}
+button:hover,select:hover,button:focus-visible{background:var(--wash);border-color:var(--teal)}
+button:disabled{opacity:.45}
+button[aria-pressed="true"]{background:var(--cold);font-weight:650;color:var(--teal)}
+label{font-size:13px;font-weight:600}
+input,select,button,dd,table,.num{font-variant-numeric:tabular-nums}
+#step{width:90px;font-size:18px;font-weight:600}
+.tools{gap:8px}
+.examples{gap:4px}
+.examples button{min-width:39px;font-size:14px}
+dl{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr 1.1fr 1.35fr 1.15fr;margin:22px 0 26px;padding:16px 0 17px;gap:8px}
+dl div{padding:0 14px;border-left:1px solid var(--line);min-width:0}
+dl div:first-child{padding-left:0;border:0}
+dd{font-size:clamp(21px,2.5vw,32px);line-height:1.35}
+#onset{color:var(--teal)}
+#last{color:var(--amber)}
+.duo{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);align-items:start;gap:clamp(24px,3.9vw,54px)}
+.duo>section{min-width:0}
+.choose{min-height:45px}
+#legend,#coltext,.detail,.narrative{font-size:14px;line-height:1.55;padding-top:10px}
+#legend,#coltext{min-height:66px}
+#legend b,#coltext b,.narrative b{font-weight:650}
+.tag{color:var(--teal)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:right;white-space:nowrap;padding:6px 7px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;font-weight:600;color:var(--muted);padding-block:9px;border-bottom-color:var(--ink)}
+td{height:40px}
+tr[data-selected="yes"]{background:var(--cold)}
+td button{border:0;min-height:27px;padding:2px 5px;text-align:left;font-weight:500;background:transparent;text-decoration:underline;text-underline-offset:3px}
+td button[aria-pressed="true"]{text-decoration:none}
+td button[aria-pressed="true"]::before{content:"› ";font-weight:700}
+td.bar{width:35%;min-width:64px}
+.axis {height:15px;position:relative;margin:0 4px;background:linear-gradient(var(--line),var(--line)) center/100% 1px no-repeat}
+.axis>i{position:absolute;display:block;top:6px;height:3px;background:var(--teal)}
+.axis>em,.axis>b,.open,.solid{display:inline-block;width:10px;height:10px;background:var(--paper);border:2px solid var(--teal);border-radius:50%}
+.axis>em,.axis>b{position:absolute;top:2px;transform:translateX(-50%)}
+.axis>b,.solid{background:var(--teal)}
+.missing{color:var(--muted)}
+.explain{margin-top:15px;background:var(--wash);padding:13px 15px;border-radius:5px;font-size:14px}
+.explain .tag{display:block;margin-bottom:3px}
+.marker{vertical-align:baseline}
+#res{font-size:14px;max-width:185px}
+.knob{gap:5px;margin:12px 0 5px}
+.knob label{margin-right:5px}
+#block{width:112px;font-weight:550;text-align:center}
+#jump{margin-left:auto;color:var(--teal);font-size:13px}
+.symbol{display:inline-grid;place-items:center;border-radius:50%;color:var(--muted);width:24px;aspect-ratio:1;font-size:13px}
+.symbol.lose{color:var(--paper);background:var(--ink);font-weight:650}
+tr.diff{background:var(--warm)}
+tr.diff td:first-child{font-weight:650;color:var(--amber)}
+tr.diff td:first-child::before{content:"≠ ";font-family:Georgia,serif}
+#heap td{height:42px}
+#evidence{color:var(--amber);font-size:14px;margin-top:14px;font-weight:600}
+#seed{overflow-wrap:anywhere}
+.pager{margin-top:12px}
+[hidden]{display:none !important}
+.foot{font-size:13px;color:var(--muted);margin-top:25px;padding:14px 0;border-top:1px solid var(--line)}
+.foot p{max-width:750px}
+@media(max-width:940px){.duo{grid-template-columns:1fr} main{max-width:720px;padding-inline:5px}#legend,#coltext{min-height:0;padding-bottom:9px}}
+@media(max-width:620px){dl{grid-template-columns:1fr 1fr;gap:15px 4px}dl div:nth-child(3){padding:0;border:0}dd{font-size:25px}dt{font-size:10px}dl div{padding-inline:10px}.top{gap:6px}main{padding-top:15px}.tools{margin:6px 0}.duo{gap:28px}}
+@media(max-width:470px){.scale,.bar{display:none}td,th{padding:5px 4px}table{font-size:13px}#jump{margin-left:0}#heap td{font-size:12.5px}#res{min-width:150px}#block{width:104px}h2{font-size:22px}h1{font-size:30px}}
+@media(pointer:coarse){button,select,input,td button{min-height:44px}input,select{font-size:16px}#res{font-size:16px}}
+</style>
+</head>
+<body>
+<main id="columns">
+  <div class="top"><span class="kicker">Sopena · Question (7)</span><a href="../paper/main.pdf">Read the proof ↗</a></div>
+  <header class="head">
+    <div><h1>When does the pattern settle?</h1><p class="muted">Subtract <i>a</i> or 2<i>a</i>, or halve a positive even heap. A player with no move wins.</p></div>
+    <div class="tools">
+      <label for="step">Step <i>a</i></label>
+      <select id="step" aria-label="Even step from 2 through 512"></select>
+      <div class="examples" aria-label="Examples"></div>
+    </div>
+  </header>
+  <dl aria-live="polite">
+    <div><dt>Factorization</dt><dd id="factors"></dd></div>
+    <div><dt>Least period</dt><dd id="period"></dd></div>
+    <div><dt>First periodic heap</dt><dd id="onset"></dd></div>
+    <div><dt>Last mismatch</dt><dd id="last"></dd></div>
+  </dl>
+  <div class="duo">
+    <section aria-labelledby="group">
+      <div class="choose"><h2 id="group">The halving cycle</h2><span class="tag" id="activity"></span></div>
+      <div id="legend"></div>
+      <table id="rows"><thead></thead><tbody></tbody></table>
+      <div class="pager" id="pager" hidden>
+        <button type="button" id="back">Previous</button><small id="range"></small><button type="button" id="more">Next</button>
+      </div>
+      <div class="explain" id="seed"></div>
+    </section>
+    <section aria-labelledby="detail">
+      <div class="choose"><h2 id="detail">Six rows of play</h2><select id="res" aria-label="Residue column"></select></div>
+      <p id="coltext"></p>
+      <div class="knob">
+        <label for="block">Block <i>i</i></label>
+        <button id="minus" type="button" aria-label="Previous block">−</button>
+        <input id="block" type="number" step="1" min="0" max="1000000000" inputmode="numeric">
+        <button id="plus" type="button" aria-label="Next block">+</button>
+        <button id="jump" type="button">Last mismatch</button>
+      </div>
+      <table id="heap">
+        <thead><tr><th>Row <i>k</i></th><th>Heap <i>n</i></th><th>At <i>n</i></th><th>At <i>n</i> + 3<i>a</i></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="detail muted"><span class="symbol lose">P</span> Losing &nbsp; <span class="symbol">N</span> Winning &nbsp; ≠ Mismatch</p>
+      <p id="marker" class="detail"></p>
+      <p id="evidence" aria-live="polite"></p>
+    </section>
+  </div>
+  <footer class="foot">
+    <p id="method"></p>
+    <a href="periods.csv">Survey data ↗</a>
+  </footer>
+</main>
+<script>
+'use strict';
+const $ = sel => document.querySelector(sel);
+const fmt = n => n.toLocaleString('en-US');
+const mod2 = n => n % 2;
+const v2 = n => 31 - Math.clz32(n & -n);
+const seq = n => Array.from({length:n},(_,i)=>i);
+function compute(a) {
+  const d = a & -a, q=d/2, b=a/d, s=v2(a), size=(12*q+5)*a;
+  const x=new Uint8Array(size);
+  for(let n=1;n<size;n++) {
+    if(n>=a || n%2===0)
+      x[n]=+!((n>=a && x[n-a]) || (n>=2*a && x[n-2*a]) || (n%2===0 && x[n/2]));
+  }
+  const T=u=> (u + b*(u%2))/2;
+  const cross=u=> mod2(u)!==mod2(T(u));
+  const seed=(u,i)=>x[(6*i+4)*a+d*u];
+  const seen=new Set([0]), orbit=[], timing=[], groups=[];
+  for(let u=1;u<b;u++) {
+    if(seen.has(u)) continue;
+    const cycle=[];
+    for(let v=u;!seen.has(v);v=T(v)){seen.add(v);cycle.push(v);orbit[v]=cycle}
+    groups.push(cycle);
+    const first=[], start=[], initial=[];
+    for(const v of cycle) {
+      let m=q;
+      for(let i=q;i<=2*q;i++) {
+        if(!seed(v,i)) m=i+1;
+        else if(first[v]===undefined) first[v]=i;
+      }
+      initial[v]=m;
+    }
+    if(!cycle.some(v=>first[v]!==undefined)) continue;
+    function fill(values,rule) {
+      for(let v of cycle) {
+        const path=[];
+        while(values[v]===undefined){path.push(v);v=T(v)}
+        for(const u of path.reverse()) values[u]=rule(u,values[T(u)]);
+      }
+    }
+    fill(first,(_,t)=>2*t+1);
+    for(const v of cycle) if(cross(v)) start[v]=seed(v,2*q)?initial[v]:2*first[T(v)]+1;
+    fill(start,(v,m)=>m===q?initial[v]:2*m+1);
+    for(const v of cycle) timing[v]={f:first[v],m:start[v]};
+  }
+  const end=seq(a).map(()=>-1);
+  for(let n=0;n<6*(q+1)*a;n++) if(x[n]!==x[n+3*a]) end[n%a]=n;
+  for(let v=1;v<b;v++) if(timing[v] && timing[v].m>q) end[d*v]=(6*timing[v].m+1)*a+d*v;
+  const last=Math.max(...end);
+  function phase(r) {
+    if(!r) return s%2?1:2;
+    if(r%d) return 1;
+    const u=r/d;
+    return timing[u]?1:(u%2?0:2);
+  }
+  function A(u,i) {
+    if(i<=2*q) return seed(u,i);
+    if(!timing[u]) return 0;
+    if(i>=timing[u].m) return 1;
+    if(cross(u)) return 0;
+    return A(T(u),Math.floor((i-1)/2));
+  }
+  function loss(r,k) {
+    const n=k*a+r;
+    if(n<size) return x[n];
+    if(!r || r%d) return +(k%3===phase(r));
+    const u=r/d,i=Math.floor(k/6),p=A(u,i-1),m=A(u,i);
+    return +(u%2 ? [!p,p&&m,0,!m,m,0] : [0,p,!p&&!m,0,m,!m])[k%6];
+  }
+  return {a,d,q,b,s,size,T,cross,seed,orbit,groups,timing,end,last,phase,loss,A};
+}
+
+const pageSize = 10;
+let game, residue, block, page, members;
+const escapeNum = n => n<0?'—':fmt(n);
+const examples=[12,16,44,236];
+$('#step').innerHTML=seq(256).map(i=>'<option>'+(2*i+2)+'</option>').join('');
+$('.examples').innerHTML=examples.map(a=>'<button type="button" data-step="'+a+'">'+a+'</button>').join('');
+function loadGame(a) {
+  game=compute(a);
+  const {s,d,q,b,size,last}=game;
+  $('#step').value=String(a);
+  document.querySelectorAll('[data-step]').forEach(btn=>btn.setAttribute('aria-pressed',String(+btn.dataset.step===a)));
+  $('#factors').innerHTML='2<sup style="font-size:.6em">'+s+'</sup> × '+b;
+  $('#period').textContent=fmt(3*a);
+  $('#onset').textContent=fmt(last+1);
+  $('#last').textContent=escapeNum(last);
+  $('#res').innerHTML=seq(a).map(r=>'<option value="'+r+'">r = '+r+(r%d?' · lower':' · u = '+r/d)+'</option>').join('');
+  $('#method').textContent='Direct prefix of '+fmt(size)+' heaps. Later rows use the paired updates in §6 and the exact times in §8. Heap numbering starts at zero.';
+  choose(last<0?0:last%a);
+}
+function choose(r) {
+  residue=r;
+  $('#res').value=String(r);
+  const {a,d,q,b,s,T,timing,end,phase,orbit,cross}=game;
+  const core=r>0 && r%d===0;
+  const u=r/d;
+  members=core?orbit[u].map(x=>x*d):[0,...seq(s).map(t=>v2(r)===t && r>0?r:a-(1<<t))];
+  page=Math.max(0,Math.floor(members.indexOf(r)/pageSize));
+  $('#group').textContent=core?'The halving cycle':'Lower layers and zero';
+  $('#activity').textContent=core? (timing[u]?'Active':'Inactive')+' · '+members.length+' indices':'Exact phases';
+  const barLegend='<span class="open marker"></span> First true state &nbsp; <span class="solid marker"></span> Permanently true';
+  $('#legend').innerHTML=core?(timing[u]?barLegend+'<br><span class="muted">Times start at block '+q+'. <span class="scale">Dots use a log scale.</span> Arrows follow halving.</span>':'No state is true in the seed interval. The two parities settle to different losing phases.'):'One representative per valuation below '+s+', plus column zero. Select any residue in the column menu.';
+  if(core) {
+    const words=seq(q+1).map(i=>game.seed(u,q+i));
+    const preview=words.length>16?words.reduce((x,y)=>x+y,0)+' true entries in '+words.length+' blocks':words.join(' ');
+    $('#seed').innerHTML='<span class="tag">Seed interval · '+q+' to '+2*q+'</span><b>u = '+u+'</b> &nbsp; '+preview+'<br>'+
+      (!timing[u]?'No column on this cycle has a seed. The state remains zero from block '+q+'.':cross(u)?'The edge to '+T(u)+' changes parity. Once true at or after block '+2*q+', the state stays true.':'The edge to '+T(u)+' preserves parity. Every state of '+T(u)+' from block '+q+' is copied twice.');
+  } else {
+    $('#seed').innerHTML='<span class="tag">Selected residue · '+r+'</span>'+(r===0?'The empty heap wins. The parity of the exponent of 2 in the step fixes the zero column.':
+      'This residue has valuation '+v2(r)+'. The first loss in its final progression is at row '+fmt(3*(1<<v2(r))-2)+'.');
+  }
+  $('#coltext').innerHTML='Column <b>r = '+r+'</b> contains heaps '+a+'<i>k</i> + '+r+'. Its final losses occur in rows <i>k</i> ≡ '+phase(r)+' (mod 3).';
+  $('#jump').textContent=end[r]<0?'First block':'Last mismatch';
+  drawTable();
+  setBlock(Math.max(0,Math.floor(end[r]/(6*a))));
+}
+function drawTable(){
+  const {a,d,q,T,timing,end,phase}=game;
+  const core=residue>0 && residue%d===0, active=core && !!timing[residue/d];
+  const positions=members.slice(page*pageSize,(page+1)*pageSize);
+  const max=active?Math.max(q+1,...members.map(r=>timing[r/d].m)):q+1;
+  const pos=n=>100*Math.log(n/q)/Math.log(max/q);
+  let title='';
+  if(active) title='<th>u → T(u)</th><th>First</th><th class="bar">Block time</th><th>Final</th>';
+  else if(core) title='<th>u → T(u)</th><th>Residue</th><th>Phase</th><th>Last ≠</th>';
+  else title='<th>Residue</th><th>Valuation</th><th>Phase</th><th>Last ≠</th>';
+  $('#rows thead').innerHTML='<tr>'+title+'</tr>';
+  $('#rows tbody').innerHTML=positions.map(r=>{
+    const u=r/d, selected=r===residue;
+    const key=core?u+' → '+T(u):'r = '+r;
+    const button='<button type="button" data-residue="'+r+'" aria-label="Inspect residue '+r+'" aria-pressed="'+selected+'">'+key+'</button>';
+    let cells='';
+    if(active){
+      const {f,m}=timing[u],start=pos(f),stop=pos(m);
+      const plot='<div class="axis" aria-hidden="true"><i style="left:'+start+'%;width:'+(stop-start)+'%"></i><em style="left:'+start+'%"></em><b style="left:'+stop+'%"></b></div>';
+      cells='<td>'+fmt(f)+'</td><td class="bar">'+plot+'</td><td>'+fmt(m)+'</td>';
+    } else {
+      cells='<td>'+(core?r:r===0?'—':v2(r))+'</td><td>'+phase(r)+'</td><td>'+escapeNum(end[r])+'</td>';
+    }
+    return '<tr data-selected="'+(selected?'yes':'no')+'"><td>'+button+'</td>'+cells+'</tr>';
+  }).join('');
+  $('#pager').hidden=members.length<=pageSize;
+  $('#range').textContent=(page*pageSize+1)+'–'+(page*pageSize+positions.length)+' of '+members.length;
+  $('#back').disabled=page===0;$('#more').disabled=(page+1)*pageSize>=members.length;
+}
+function outcome(v) {
+  return v?'<span class="symbol lose" aria-label="Losing">P</span>':'<span class="symbol" aria-label="Winning">N</span>';
+}
+function setBlock(i) {
+  block=Math.max(0,Math.min(1000000000,Number.isFinite(i)?Math.floor(i):0));
+  $('#block').value=String(block);
+  $('#minus').disabled=block===0;$('#plus').disabled=block===1000000000;
+  const {a,end,last,loss}=game,r=residue;
+  const rows=seq(6).map(j=>6*block+j);
+  $('#heap tbody').innerHTML=rows.map(k=>{
+    const v=loss(r,k),w=loss(r,k+3);
+    return '<tr class="'+(v!==w?'diff':'')+'"><td>'+fmt(k)+'</td><td>'+fmt(k*a+r)+'</td><td>'+outcome(v)+'</td><td>'+outcome(w)+'</td></tr>';
+  }).join('');
+  $('#marker').hidden=!(r>0 && r%game.d===0);
+  $('#marker').innerHTML='The state in block '+fmt(block)+' is <b>'+loss(r,6*block+4)+'</b>. It is 1 precisely when row '+fmt(6*block+4)+' (offset 4) is losing.';
+  const n=end[r];
+  const note=n<0?'This column repeats from its first row.':
+    'Last mismatch '+(n===last?'in the full sequence':'in this column')+' at heap '+fmt(n)+'.';
+  $('#evidence').textContent=note;
+}
+$('#step').onchange=e=>loadGame(+e.target.value);
+$('.examples').onclick=e=>{if(e.target.dataset.step) loadGame(+e.target.dataset.step)};
+$('#res').onchange=e=>choose(+e.target.value);
+$('#rows tbody').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const r=b.dataset.residue;choose(+r);
+  $('#rows button[data-residue="'+r+'"]').focus({preventScroll:true});
+};
+$('#minus').onclick=()=>setBlock(block-1);
+$('#plus').onclick=()=>setBlock(block+1);
+$('#jump').onclick=()=>setBlock(Math.floor(game.end[residue]/(6*game.a)));
+$('#block').onchange=e=>setBlock(e.target.valueAsNumber);
+$('#block').onkeydown=e=>{if(e.key==='Enter') setBlock(e.target.valueAsNumber)};
+$('#back').onclick=()=>{page--;drawTable()};
+$('#more').onclick=()=>{page++;drawTable()};
+loadGame(44);
+</script>
+</body>
+</html>

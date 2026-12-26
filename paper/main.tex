@@ -1,0 +1,815 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=26mm,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{173753}
+\definecolor{link}{HTML}{145978}
+\usepackage[colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,
+ pdftitle={Eventual Periodicity of Misère Integral Subtraction-Division Games},
+ pdfauthor={AI-assisted research manuscript}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Mis\`ere subtraction and division}}
+\fancyhead[R]{\small\color{ink}26 December 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb Z_{\ge 0}}
+\newcommand{\Lose}{L_a}
+\newcommand{\imimarkGame}{\text{\textsc{i-MiMark}}(\{a,2a\},\{2\})}
+\newcommand{\ord}{\nu_2}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\arc}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,\textnormal{#1}}}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Np}{\mathcal N}
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\Large\bfseries\color{ink}Eventual Periodicity of Mis\`ere Integral\\[3pt]
+Subtraction-Division Games\par}
+\vspace{7pt}
+{\large Question (7) of Sopena\par}
+\vspace{7pt}
+{\small Research manuscript \quad$\cdot$\quad 26 December 2026\par}
+\end{center}
+
+\begin{abstract}
+From one heap a player may subtract \(a\) or \(2a\), or halve a positive
+even heap. A player unable to move wins. We prove that for every even
+\(a\ge4\) the outcome sequence has least eventual period \(3a\), answering
+Sopena's Question~(7). The proof reduces the interaction between residue
+columns to a Boolean recurrence on cycles of inverse doubling. At a change
+of parity, a true state persists. This gives a uniform bound and an exact
+preperiod algorithm based on a short initial segment. We obtain closed
+formulas for powers of two and for twice an odd integer. The proofs have
+been formalized in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+Sopena introduced integral subtraction-division games by requiring each
+division to be exact~\cite{S}. This restriction has a striking effect even
+when the only divisor is \(2\). In the mis\`ere game \(\imimarkGame\), Sopena's
+Theorem~19 gives a period of \(3a\) starting at the empty heap for
+\(a=2\) and for odd \(a\). For even \(a\ge4\), Table~2 of the same paper
+suggests the same period after a transient of irregular length.
+For example, the reported preperiods for \(a=8,10,12\) are \(61,193,105\).
+Question~(7) in \cite[\S6]{S} asks whether \(3a\) always works in this
+remaining case.
+
+We consider a single heap. The subsequent analyses of Friman and
+Nivasch~\cite{FN} and Nivasch and Rubinstein~\cite{NR} concern
+Sprague--Grundy values in normal play. Here we need only the two outcomes
+\(\Np\) and \(\Pp\), meaning respectively a win and a loss for the player
+to move. The mis\`ere convention changes the boundary values, and their
+effect can persist for many thousands of rows.
+
+\section{Main results}
+
+For \(n\in\N\), let \(\Lose(n)\) be the indicator of \(\Pp\). The options
+are \(n-a\) and \(n-2a\) whenever nonnegative, and \(n/2\) when \(n>0\)
+is even. Write \(F(n)\) for this set. Then
+\begin{equation}\label{eq:game}
+ \Lose(n)=1 \quad\Longleftrightarrow\quad
+ F(n)\ne\varnothing\ \text{ and }\ \Lose(m)=0\ \text{for every }m\in F(n).
+\end{equation}
+Each option is smaller than \(n\). In particular the empty heap and all
+odd heaps below \(a\) are winning.
+
+A positive integer \(p\) is a period from \(N\) if
+\(\Lose(n+p)=\Lose(n)\) for every \(n\ge N\). We call such a \(p\)
+an eventual period and write \(\mu(a)\) for the least \(N\) admitting
+any positive period. Throughout, put
+\begin{equation}\label{eq:split}
+ a=2^s b,\qquad b\ \text{odd},\quad s\ge1,\qquad d=2^s,\quad q=2^{s-1}.
+\end{equation}
+
+\begin{theorem}\label{thm:main}
+For every even \(a\ge4\), the positive eventual periods are exactly the
+multiples of \(3a\). The least preperiod satisfies
+\begin{equation}\label{eq:bound}
+ a+3\ \le\ \mu(a)\ \le\ 6ab\,2^{b-1}(2^s+1).
+\end{equation}
+Each residue class modulo \(a\) eventually has one losing row in every
+three. In particular the eventual density of losing heaps is \(1/3\).
+\end{theorem}
+
+\begin{theorem}\label{thm:exact}
+The outcomes at \(0\le n<(12q+5)a\) suffice to compute \(\mu(a)\)
+by the finite rules of Section~\ref{sec:times}. Two special cases have
+closed forms.
+\begin{enumerate}
+\item If \(a=2^s\) and \(s\ge2\), then
+\begin{equation}\label{eq:power}
+ \mu(a)=\frac{3a(a-3)}2+1.
+\end{equation}
+\item If \(a=2b\) with \(b\ge3\) odd, let \(H=\fl{\log_2(b-1)}\) and put
+\[
+ \delta(w)=
+ \begin{cases}
+  1&\text{if }\ord(w)\text{ is odd},\\
+  2&\text{if }\ord(w)\text{ is even}
+ \end{cases}
+ \quad(w>0),\qquad M=2^{H-1}\delta(b-1)-1.
+\]
+Then
+\begin{equation}\label{eq:twice}
+ \mu(a)=(6M+1)a+2(b-2^H)+1.
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+Here \(\ord(w)\) is the exponent of \(2\) in \(w>0\).
+The proof first treats the residues of valuation less than \(s\).
+In the remaining columns, a single bit per six rows determines how a
+loss propagates to another column. Looking at two consecutive updates
+of this bit gives the exact times needed for Theorem~\ref{thm:exact}.
+
+\section{Residue columns and halving}\label{sec:columns}
+
+Write \(n=ka+r\), where \(0\le r<a\), and set \(X_r(k)=\Lose(ka+r)\).
+The two subtractions decrease \(k\) by one and two whenever possible.
+For odd \(r\) there is no division. Row zero is terminal, row one is
+losing, and each loss excludes the following two rows. Induction gives
+\begin{equation}\label{eq:odd}
+ X_r(k)=1 \quad\Longleftrightarrow\quad k\equiv1\pmod3
+ \qquad(r\text{ odd}).
+\end{equation}
+
+For even \(r\) define
+\[
+ h_k(r)=
+ \begin{cases}
+ r/2 & (k\text{ even}),\\
+ (a+r)/2 & (k\text{ odd}).
+ \end{cases}
+ \qquad
+ \frac{ka+r}{2}=\fl{k/2}a+h_k(r).
+\]
+Both values of \(h_k(r)\) lie in \([0,a)\). Use the value zero for
+a missing subtraction entry \(X_r(-1)\) or \(X_r(-2)\). At \(k=r=0\)
+we have \(X_0(0)=0\). At every other entry of an even column,
+\begin{equation}\label{eq:column}
+ X_r(k)=\neg X_r(k-1)\ \land\ \neg X_r(k-2)\
+                 \land\ \neg X_{h_k(r)}(\fl{k/2}).
+\end{equation}
+Here and below the symbols \(\neg,\land,\lor\) act on bits. In particular
+\(X_r(0)=\neg X_{r/2}(0)\) for positive even \(r\). Two losses in the
+same column must be at least three rows apart, since otherwise one
+could subtract to the other.
+
+\section{The lower layers and column zero}\label{sec:low}
+
+\begin{lemma}\label{lem:lower}
+Suppose \(0<r<a\) and \(t=\ord(r)<s\). Put
+\(K_t=3\cdot2^t-2\), and let \(e_t=0\) for odd \(t\) and \(e_t=2\) for
+even \(t\). Then \(X_r(k)=1\) precisely when
+\begin{equation}\label{eq:low}
+ \bigl(k\ge K_t\ \land\ k\equiv1\pmod3\bigr)
+ \quad\text{or}\quad
+ \bigl(k+2<K_t\ \land\ k\equiv e_t\pmod3\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The case \(t=0\) is \eqref{eq:odd}. For \(t\ge1\) both \(r/2\) and
+\((a+r)/2\) have valuation \(t-1\), since \(2^{t+1}\mid a\).
+By induction on \(t\), the two input columns have exactly the same
+values. Let \(m=K_{t-1}\). Thus \(m\equiv1\pmod3\), \(K_t=2m+2\),
+and halving reads input row \(\fl{k/2}\).
+
+For odd \(t\) the proposed early losses are
+\(0,3,\ldots,2m-2\). Their halved rows are below \(m\) and have
+residue \(0\) or \(1\) modulo three. The only possible early losses
+in the input have residue \(2\). Starting at zero, each proposed loss
+is therefore allowed by halving, forces two wins and leaves the next
+proposed loss free of subtraction obstructions. This also covers
+\(m=1\), where only zero occurs in the list.
+
+For even \(t\ge2\) we have \(m\ge4\). Input row zero is losing, so
+halving prevents losses at both \(0\) and \(1\). The early list is
+\(2,5,\ldots,2m-3\). Its halved rows are below \(m\) and have residue
+\(1\) or \(2\), whereas the early input phase is \(0\). The same
+induction along the list proves exactly these losses.
+
+In the odd case the last early loss excludes \(2m-1,2m\).
+In the even case it excludes \(2m-2,2m-1\). In both cases rows
+\(2m,2m+1\) halve to the losing input row \(m\). This accounts for
+every row before \(2m+2\), including the strict cutoff in
+\eqref{eq:low}. Starting at \(2m+2\), every proposed loss has residue
+\(1\), so its halved row has residue \(0\) or \(2\) and is at least
+\(m+1\). The input now loses only at residue \(1\). The two preceding
+wins allow the first new loss, and thereafter the same three-row
+induction applies.
+\end{proof}
+
+For \(t=0,1,2,3\) the initial lists of losing rows are respectively
+\[
+\begin{array}{c@{\qquad}l}
+0&1,4,7,10,\ldots\\
+1&0,4,7,10,\ldots\\
+2&2,5,10,13,16,\ldots\\
+3&0,3,6,\ldots,18,22,25,\ldots
+\end{array}
+\]
+
+\begin{lemma}\label{lem:zero}
+For all \(k\ge0\), \(X_0(k)=1\) precisely at \(k\equiv z\pmod3\),
+where \(z=1\) if \(s\) is odd and \(z=2\) if \(s\) is even.
+\end{lemma}
+
+\begin{proof}
+Row zero is winning. At odd \(k\) the input is column \(a/2\), of
+valuation \(s-1\). By Lemma~\ref{lem:lower} its row zero is losing
+exactly when \(s\) is even. Thus \(X_0(1)=1\) exactly when \(s\) is
+odd. If \(s\) is even, row \(2\) has two winning subtraction options
+and halves to the winning row \(1\), so it is losing.
+
+Proceed by strong induction on \(k\). After the first loss, each
+nonselected row has a subtraction to the preceding selected row.
+At a selected row the previous two rows are winning. For even \(k\),
+halving stays in column zero and takes \(z\) to \(2z\) modulo three,
+which differs from \(z\). For odd \(k\), the input row has residue
+\(0\) if \(z=1\), and \(2\) if \(z=2\). In the first case the only
+possible phases in column \(a/2\) are \(2,1\), and in the second they
+are \(0,1\). Neither halving move obstructs the selected loss.
+\end{proof}
+
+\section{Boolean transitions}\label{sec:blocks}
+
+Call the multiples of \(d\) the \emph{core residues}. Write
+\(Y_u(k)=X_{du}(k)\) for \(0\le u<b\), and let
+\[
+ T(u)=
+ \begin{cases}
+ u/2 & (u\text{ even}),\\
+ (u+b)/2 & (u\text{ odd}).
+ \end{cases}
+\]
+This permutation inverts doubling modulo the odd integer \(b\).
+It fixes zero. For an even row \(k\), the new residue is \(qu\), and
+for an odd row it is \(q(u+b)\). Thus a halving move leads to another
+core residue precisely when \(k\equiv u\pmod2\), in which case it
+reads \(Y_{T(u)}(\fl{k/2})\). In the other case the new residue has
+valuation \(s-1\).
+
+Fix \(u\), put \(v=T(u)\), and denote the bit in row \(6i+4\) by
+\(A_u(i)=Y_u(6i+4)\). For a single block use the abbreviations
+\[
+ B=A_u(i-1),\qquad A=A_u(i),\qquad p_j=Y_v(3i+j)
+ \quad (0\le j\le2).
+\]
+The spacing of losses implies \(p_0+p_1+p_2\le1\).
+
+\begin{lemma}\label{lem:block}
+For every \(i\ge q\), the entries of the block and its update are
+\begin{equation}\label{eq:block}
+\begin{array}{c|cccccc}
+ &\multicolumn{6}{c}{Y_u(6i+j)}\\[-2pt]
+ j&0&1&2&3&4&5\\ \hline
+ u\ \mathrm{even}&0&B&\neg B\land\neg p_1&0&A&\neg A\\
+ u\ \mathrm{odd}&\neg B&B\land\neg p_0&0&\neg A&A&0
+\end{array}
+\end{equation}
+and
+\begin{equation}\label{eq:update}
+ A=
+ \begin{cases}
+ p_1\lor(B\land\neg p_2)&(u\text{ even}),\\
+ p_1\lor(B\land\neg p_0)&(u\text{ odd}).
+ \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+From row \(6i-4\) onward the halved rows are at least \(3i-2\ge
+3q-2=K_{s-1}\). Hence each input outside the core is given by the
+late phase of Lemma~\ref{lem:lower}. In particular, it prevents a loss
+exactly when the halved row is \(1\) modulo three. Call that row of the
+output \emph{blocked}.
+
+Suppose \(u\) is even. Only odd rows read outside the core. For both
+\(j=i-1\) and \(j=i\), row \(6j+3\) is blocked and row \(6j+5\)
+has a winning halving option. Consequently \(Y_u(6j+5)=\neg A_u(j)\).
+Since one of \(6i-2,6i-1\) is losing, row \(6i\) is winning.
+The next row reads a winning input and has value \(B\).
+Row \(6i+2\) therefore has value \(\neg B\land\neg p_1\).
+The next row is blocked, so \(A=(B\lor p_1)\land\neg p_2\).
+The incompatibility of \(p_1,p_2\) gives \eqref{eq:update}.
+
+Suppose \(u\) is odd. Now the even rows read outside the core.
+For \(j=i-1,i\) the row \(6j+2\) is blocked, and \(6j+4\)
+has a winning halving option. Thus \(Y_u(6j+3)=\neg A_u(j)\),
+and row \(6j+5\) is winning by subtraction. It follows in turn that
+row \(6i\) has value \(\neg B\), row \(6i+1\) has value
+\(B\land\neg p_0\), and row \(6i+3\) has value
+\(\neg(B\land\neg p_0)\land\neg p_1\). Taking the complement of the
+last expression gives the odd update.
+\end{proof}
+
+The table gives two immediate simplifications. An even-indexed column
+has no losses at row residue \(0\) modulo three on these blocks, and an
+odd-indexed column has none at residue \(2\). Also, the entry at offset
+\(2\) in the even case is \(\neg B\land\neg A\), and the entry at
+offset \(1\) in the odd case is \(B\land A\). For the latter identity
+use \(p_0\land p_1=0\). Thus a block with \(B=A=1\) has word
+\(010010\). With \(B=A=0\) the words are \(001001\) and \(100100\),
+respectively.
+
+\section{Stabilization and periodicity}\label{sec:stab}
+
+Say that the edge \(u\to v=T(u)\) changes parity if its endpoints
+have opposite parity, and let \(c_u\) be its indicator. The next identity removes the three input bits in favor of a single
+earlier state.
+
+\begin{lemma}[Paired updates]\label{lem:pair}
+For every \(i\ge q\),
+\begin{equation}\label{eq:pair}
+ A_u(2i+2)=A_u(2i+1)
+ = A_v(i)\lor\bigl(c_u\land A_u(2i)\bigr).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+In the update at \(2i+1\), \(p_1=Y_v(6i+4)=A_v(i)\).
+The other bit in \eqref{eq:update} is \(Y_v(6i+5)\) for even \(u\)
+and \(Y_v(6i+3)\) for odd \(u\). By \eqref{eq:block} it is
+\(\neg A_v(i)\) on a same-parity edge and zero at a change of parity.
+This proves the second equality.
+
+In the update at \(2i+2\) the middle input is \(Y_v(6(i+1)+1)\).
+By the table it can be one only if \(A_v(i)=1\), which already forces
+\(A_u(2i+1)=1\). The competing input is now at offset \(2\) or \(0\)
+of block \(i+1\) of \(v\). It can be one only on a same-parity edge
+with \(A_v(i)=0\), in which case \(A_u(2i+1)=0\). Thus neither a rise
+nor a fall is possible in this second update.
+\end{proof}
+
+Call a nonzero cycle of \(T\) \emph{active} if it contains a column \(w\)
+with \(A_w(i)=1\) for some \(q\le i\le 2q\). We call this entry a seed.
+We next show that activity determines the limiting word of every column
+on the cycle.
+
+\begin{proposition}\label{prop:stabilize}
+Put \(R=b\,2^{b-1}(2q+1)\). For each nonzero \(u\), the state
+\(A_u(i)\) is the indicator of activity of its cycle whenever
+\(i\ge R-1\). On an inactive cycle it is already zero for every \(i\ge q\).
+\end{proposition}
+
+\begin{proof}
+If the cycle has no seed, use strong induction on time simultaneously
+for the whole cycle. Every time above \(2q\) is \(2i+1\) or \(2i+2\)
+for \(i\ge q\). Both inputs on the right of \eqref{eq:pair} are then
+zero by induction.
+
+On an active cycle, a true state at \(v=T(u)\) at time \(i\ge q\)
+forces true states at \(u\) at times \(2i+1,2i+2\). If \(v\) stays
+true from \(i\) on, \(u\) stays true from \(2i+1\) on. Moreover, if
+\(c_u=1\), then \(A_u\) is nondecreasing from time \(2q\), by
+\eqref{eq:pair}. Thus one true state arriving after that threshold
+suffices at a parity change.
+
+Fix the target \(u\). To find a parity change, assign to a nonzero
+index \(x\) the positive weight
+\[
+ W(x)=
+ \begin{cases}
+ x &(x\text{ even}),\\
+ b-x &(x\text{ odd}).
+ \end{cases}
+\]
+At a same-parity edge \(2W(T(x))=W(x)\). Thus after some \(j\ge0\)
+steps we reach \(w=T^j(u)\) with \(c_w=1\), and
+\(2^j\le W(u)<b\).
+
+Let a seed occur at \(y\) at time \(i_0\). There is a positive integer
+\(l\) no larger than the cycle length with \(T^l(w)=y\). If \(y=w\),
+take one full turn. Iterating \(i\mapsto2i+1\) sends the seed in the
+reverse direction along these \(l\) edges. It reaches \(w\) at time
+\(2^l(i_0+1)-1\ge2q+1\) and stays true there. Propagating permanence
+through the remaining \(j\) edges shows that the state at \(u\) stays
+true from time
+\[
+ 2^{j+l}(i_0+1)-1
+ \le b\,2^{b-1}(2q+1)-1.
+\]
+Here \(l\le b-1\) because the cycle omits zero.
+\end{proof}
+
+For \(k\ge6R\) both states of its six-row block have settled. The
+words following Lemma~\ref{lem:block} give losing phase \(1\) on an
+active cycle, and phases \(2\) at even indices and \(0\) at odd indices
+on an inactive cycle. Lemmas~\ref{lem:lower} and~\ref{lem:zero} apply
+to the other columns, since \(6R\ge3q-2\). Moving forward three rows
+therefore preserves every outcome. For \(n\ge6Ra\) its row is at least
+\(6R\), giving the upper bound in \eqref{eq:bound}. There is exactly one
+loss per column in any three consecutive full rows of this tail, hence
+\(a\) per period of length \(3a\).
+
+\section{Minimality of the period}\label{sec:min}
+
+Put \(a=2c\). By \eqref{eq:odd} the word on odd heaps satisfies
+\begin{equation}\label{eq:word}
+ \Lose(2m+1)=1
+ \quad\Longleftrightarrow\quad
+ c\le m\bmod(3c)<2c.
+\end{equation}
+Indeed, the row number of \(2m+1\) is \(\fl{m/c}\). In this word a
+zero followed by a one occurs precisely with the one at
+\(m\equiv c\pmod{3c}\). An eventual period of the word must preserve
+such a pair chosen sufficiently far out. It is therefore a multiple of
+\(3c\), and \(3c\) itself works from zero.
+
+Let \(p>0\) be any eventual period of the full sequence. If \(p\) is
+even, \(p/2\) is a period on a tail of \eqref{eq:word}, so \(3a\mid p\).
+If \(p\) is odd then \(2p\) is an even period, giving \(3a\mid 2p\).
+The residue of \(p\) modulo \(3a\) must be \(3a/2\), since it is odd
+and its double is zero modulo \(3a\). This requires \(s=1\).
+The arbitrarily large odd heaps \(n=3a/2+3aj\) are losing by
+\eqref{eq:odd}, but \(n+p\) is a multiple of \(3a\) and hence winning
+by Lemma~\ref{lem:zero}. This is a contradiction. All positive
+multiples of \(3a\) are periods on the tail already obtained.
+
+One useful consequence of eventual periodicity is that the earliest
+onset may be computed using the shift \(3a\) alone. If any positive
+period \(p\) works from \(N\), translate \(n,n+3a\), with \(n\ge N\),
+by a common sufficiently large multiple of \(p\). The two translated
+outcomes agree, and translating preserves both original values. Thus
+\(3a\) works from \(N\) as well.
+
+\section{Computing the exact preperiod}\label{sec:times}
+
+Call \(n\) a \emph{mismatch} if \(\Lose(n)\ne\Lose(n+3a)\). By the
+preceding observation, \(\mu(a)\) is zero if there are no mismatches,
+and otherwise one plus the largest mismatch. The bound in
+\eqref{eq:bound} is too large for a naive search in general. We give
+a short calculation and an independent test for its answer.
+
+\subsection{First and final times}
+
+On an active cycle let
+\[
+ f_u=\min\{i\ge q:A_u(i)=1\},\qquad
+ m_u=\min\{i\ge q:A_u(j)=1\text{ for all }j\ge i\}.
+\]
+Both minima exist by Proposition~\ref{prop:stabilize}. The distinction
+between \(f_u\) and \(m_u\) matters because a same-parity edge can copy
+a temporary loss and later copy a win. Define \(r_u\) to be one plus
+the last zero of \(A_u\) in \([q,2q]\), taking \(r_u=q\) if there is
+no zero in that interval. Thus \(r_u=2q+1\) is allowed.
+
+\begin{proposition}\label{prop:time}
+On an active cycle put \(v=T(u)\). If the initial interval \([q,2q]\)
+of \(u\) contains a one, \(f_u\) is its first index. Otherwise
+\(f_u=2f_v+1\). The final times satisfy
+\begin{equation}\label{eq:times}
+ m_u=
+ \begin{cases}
+ r_u & c_u=1,\ A_u(2q)=1,\\
+ 2f_v+1 & c_u=1,\ A_u(2q)=0,\\
+ r_u & c_u=0,\ m_v=q,\\
+ 2m_v+1 & c_u=0,\ m_v>q.
+ \end{cases}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+If \(A_u(2q)=0\), then \eqref{eq:pair} keeps the state zero through
+time \(2f_v\) and sets it to one at \(2f_v+1\). This proves the rule
+for \(f_u\) when the initial interval is empty of ones. At a parity
+change the first one at or after \(2q\) is permanent, giving the first
+two cases of \eqref{eq:times}. When \(c_u=0\), each input from time
+\(q\) on is copied twice. If the input has been one since \(q\), then
+all entries after \(2q\) are one. Otherwise the final input zero is at
+\(m_v-1\), so its second copy is at \(2m_v\). These are the remaining
+two cases.
+\end{proof}
+
+These rules determine all the times. For \(f_u\) follow \(T\) to any
+column with a seed and work back, using the first local one whenever
+it exists. For \(m_u\) start at parity-changing edges and work back
+along the intervening runs. No cyclic equation is left to solve.
+
+\begin{proposition}\label{prop:last}
+Let \(\mathcal E\) consist of the mismatches below \(6(q+1)a\), together with
+the heaps
+\begin{equation}\label{eq:candidate}
+ (6m_u+1)a+du
+ \quad\text{for all active }u\text{ with }m_u>q .
+\end{equation}
+Then
+\[
+ \mu(a)=\max\bigl(\{0\}\cup\{n+1:n\in\mathcal E\}\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+By row \(6(q+1)\) the lower layers, column zero and all inactive cycles
+have their final phases. The same holds for an active column with
+\(m_u=q\). For \(m=m_u>q\) the block \(i=m\) has \(B=0,A=1\).
+In either row of \eqref{eq:block}, offset \(1\) is zero and offset
+\(4\) is one. This is the mismatch \eqref{eq:candidate}. From offset
+\(2\) onward the block has the final phase \(1\), and every later
+block has \(B=A=1\). Thus the proposed list contains the last mismatch
+of each column that has one.
+\end{proof}
+
+The largest state index read directly is \(2q\), at row \(12q+4\).
+The early comparisons require rows below \(6(q+1)+3\le12q+5\).
+Thus the prefix in Theorem~\ref{thm:exact} suffices. Since \((12q+5)a\le (6a+5)a\), the number of directly
+evaluated positions grows at most quadratically in \(a\), even when
+the preperiod is much larger.
+
+\subsection{An independent finite test}
+
+\begin{lemma}\label{lem:certificate}
+For \(N\ge0\), put \(J=\max(2N,N+2a)+3a\).
+The period \(3a\) works from \(N\) if and only if there are no
+mismatches at \(N\le n<J\).
+\end{lemma}
+
+\begin{proof}
+Only sufficiency needs proof. Proceed by strong induction for \(n\ge J\)
+and set \(m=n-3a\). We have \(m\ge2N\) and \(m\ge N+2a\).
+Compare the options of \(m\) and \(m+6a\). Both subtractions are legal.
+For each \(x\in\{m-a,m-2a\}\) apply the induction hypothesis at \(x\)
+and \(x+3a\). They lie in \([N,n)\), so
+\(\Lose(x+6a)=\Lose(x)\). The two heaps have the same parity. If they
+are even, their halves differ by \(3a\) and \(N\le m/2<n\), so these
+options also agree. Equation~\eqref{eq:game} now gives
+\(\Lose(m+6a)=\Lose(m)\). Applying induction at \(m\) gives
+\(\Lose(m)=\Lose(n)\), as required.
+\end{proof}
+
+For \(N>0\), one additional mismatch at \(N-1\) certifies that \(N\)
+is the least onset for any positive period. The test avoids an
+inference from a long stretch of apparent repetition.
+
+\section{Two closed forms}\label{sec:closed}
+
+\subsection{The last mismatch in a lower layer}
+
+Suppose \(q\ge2\). In any layer \(1\le t<s\) the last mismatch is at
+row \(K_t-3\). Indeed this row has residue \(1\) and is winning,
+whereas row \(K_t\) is losing. The two intervening rows are winning
+and already agree with the final phase. The largest such row occurs
+at \(t=s-1\), and the largest residue of that valuation is \(a-q\).
+Thus the last mismatch outside the core is
+\begin{equation}\label{eq:lastlower}
+ (3q-5)a+(a-q).
+\end{equation}
+It is at least \(a+2\), since \(3q-5\ge1\) and \(a\ge2q\).
+If \(b=1\), the only core column is zero, which never has a mismatch.
+Adding one to \eqref{eq:lastlower} and putting \(q=a/2\) gives
+\eqref{eq:power}.
+
+\subsection{Twice an odd integer}
+
+For the rest of this section \(a=2b\) with \(b\ge3\) odd, so \(q=1\)
+and \(Y_u(k)=\Lose(ka+2u)\). We show that even indices are particularly
+simple, and that delays at odd indices are determined by runs of odd
+terms under \(T\).
+
+\begin{lemma}\label{lem:initial}
+For every \(u\), \(Y_u(2)=Y_u(5)=0\).
+For even \(u\), \(A_u(i)=1\) at all \(i\ge0\), and \(Y_u(k)\) has
+phase \(1\) from row \(2\) on. If \(u>0\) is even, then
+\(Y_u(1)=1\) exactly when \(\ord(u)\) is odd.
+For odd \(u\), \(Y_u(0)=1,\ Y_u(1)=0\) and \(A_u(0)=Y_{T(u)}(1)\).
+\end{lemma}
+
+\begin{proof}
+For a positive heap below \(a\), halving is the only possible move
+until an odd heap is reached. Hence the heap is losing precisely
+when its valuation is odd. For odd \(u\) this gives \(Y_u(0)=1\)
+and excludes losses in rows \(1,2\). For even \(u\) row \(1\) halves
+to \(b+u\), an odd terminal heap. Consequently \(Y_u(1)=\neg Y_u(0)\)
+even for \(u=0\). This proves the valuation test and excludes a loss
+in row \(2\) in every column.
+
+For even \(u\), row \(3\) is blocked by a lower-layer loss, and row
+\(4\) reads the winning row \(2\) of its neighbor. Thus \(A_u(0)=1\).
+For odd \(u\), row \(3\) has value \(\neg Y_{T(u)}(1)\) and row \(4\)
+has the complementary value. In either case row \(5\) is winning.
+
+Induct simultaneously over the even indices to prove \(A_u(i)=1\).
+For \(i\ge1\) the preceding state is one. By \eqref{eq:update} it
+suffices that \(Y_v(3i+2)=0\), where \(v=T(u)\). If \(i=1\) this is
+row \(5\). Otherwise, for \(i=2j\) or \(2j+1\) with \(j\ge1\), the entry
+is at offset \(2\) or \(5\) of block \(j\). Both are zero for odd \(v\).
+For even \(v\) the earlier states \(A_v(j-1),A_v(j)\) are both one, so
+the table gives the same conclusion. Blocks from index \(1\) onward
+therefore have phase \(1\) for even \(u\), and rows \(2\) through \(5\)
+already have that phase.
+\end{proof}
+
+\begin{lemma}\label{lem:oddtime}
+If \(u\) is odd, write \(b-u=2^j z\) with \(j\ge1\) and \(z\) odd.
+Set
+\[
+ C_u=2^{j-1}\delta(b-z),\qquad M_u=C_u-1 .
+\]
+Then \(A_u(i)=1\) precisely for \(i\ge M_u\). The last mismatch of
+this column occurs at row \(6M_u+1\).
+\end{lemma}
+
+\begin{proof}
+As long as the current index is odd, its distance from \(b\) halves
+under \(T\). The first even index is \(b-z>0\). If \(j=1\), this is
+\(v=T(u)\). Lemma~\ref{lem:initial} gives the claimed value of
+\(A_u(0)\), and for every \(i\ge1\) the input \(Y_v(3i+1)\) is one.
+Equation~\eqref{eq:update} gives \(A_u(i)=1\).
+
+If \(j>1\), both indices \(u,v\) are odd, so \(A_u(0)=0\). By
+\eqref{eq:pair}, \(A_u(2i+1)=A_u(2i+2)=A_v(i)\) for \(i\ge1\).
+This also holds for \(i=0\). Indeed the update at \(1\) gives
+\(A_u(1)=Y_v(4)=A_v(0)\). The table at \(v\) gives
+\(Y_v(6)=\neg A_v(0)\) and \(Y_v(7)\le A_v(0)\), so the update at
+\(2\) gives \(A_u(2)=A_v(0)\). Thus \(M_u=2M_v+1\) by induction,
+equivalently \(C_u=2C_v\).
+
+If \(M_u>0\), the block of the final rise has previous state zero and
+current state one. As in Proposition~\ref{prop:last}, its last mismatch
+is at offset \(1\). If \(M_u=0\), row \(1\) is winning, row \(4\) is
+losing, and rows \(2\) onward have phase \(1\), by the initial values
+and the table. This gives the same formula.
+\end{proof}
+
+\begin{proof}[Conclusion of the two theorems]
+For \(u_*=b-2^H\) the parameters of Lemma~\ref{lem:oddtime} are
+\(j=H\), \(z=1\), so \(M_{u_*}=M\). We must maximize \(C_u\) and then
+break ties by the largest index. Among choices with \(z=1\),
+\(C_u\) increases strictly with \(j\), whose maximum is \(H\).
+For \(z\ge3\) we have \(3\cdot2^j\le b-1<2^{H+1}\), so \(j<H\) and
+\[
+ C_u\le2^j\le2^{H-1}\le C_{u_*}.
+\]
+Equality forces \(j=H-1\), whence \(b-u\ge3\cdot2^{H-1}>2^H\)
+and \(u<u_*\).
+
+Even indices have no mismatch after row \(1\) and odd residues
+modulo \(a\) have none at all. If \(M=0\), then \(H=1\) and \(b=3\).
+The only positive even index is then \(2\), whose row \(1\) is losing
+and agrees with the final phase. Column zero is periodic from the start.
+Thus the last mismatch is \((6M+1)a+2u_*\), giving \eqref{eq:twice}.
+Since \(u_*\ge1\), this gives \(\mu(a)\ge a+3\) for \(q=1\).
+Together with \eqref{eq:lastlower} it proves the lower bound in
+\eqref{eq:bound}. This completes both proofs.
+\end{proof}
+
+\clearpage
+\section{Computational examples}\label{sec:examples}
+
+At \(a=12\) we have \(d=4,\ q=2,\ b=3\). The cycle \(1\to2\to1\)
+has \(A_1(i)=A_2(i)=0\) throughout \(2\le i\le4\). Thus the two
+columns have distinct final phases \(0,2\), respectively. The last
+mismatch is at heap \(104=8\cdot12+8\), in the early scan of
+Proposition~\ref{prop:last}.
+
+For \(a=44\) we have \(q=2\), \(d=4\), \(b=11\). The ten nonzero
+indices form one cycle, listed below in the direction of \(T\).
+The second row gives the three directly computed bits in \([2,4]\).
+Applying Proposition~\ref{prop:time} yields the two rows of times.
+\[
+\begin{array}{c|rrrrrrrrrr}
+ u &1&6&3&7&9&10&5&8&4&2\\ \hline
+ A_u(2)A_u(3)A_u(4)&011&111&111&100&000&000&000&000&000&000\\
+ f_u&3&2&2&2&255&127&63&31&15&7\\
+ m_u&3&2&1023&511&255&127&63&31&15&7
+\end{array}
+\]
+In particular \(u=3\) starts with three ones, but \(T(3)=7\) and
+both indices are odd. The input at \(7\) eventually forces a zero at
+\(3\) and later a final rise at \(2\cdot511+1=1023\).
+The last mismatch occurs at \((6\cdot1023+1)44+12=270\,128\).
+Only \(29\cdot44=1276\) initial outcomes were needed to obtain it.
+A direct scan of the first 5000 rows would miss this last change. The
+latest mismatch it would see is at \(134\,976\), from column \(7\).
+
+There are two natural exception counts. Let \(D\) count the mismatches
+with the next \(3a\)-translate. Let \(E\) count the heaps whose outcomes
+differ from the eventual pattern extended backwards to zero. The last
+exception is the same for both counts, since the final discrepancy with
+the eventual pattern must be followed one period later by agreement.
+Our computations reproduce all the preperiods and exception counts
+printed in Sopena's Table~2 when the count is \(D\). For \(a=8\), the
+mismatch set is \(\{2,6,10,14,44,60\}\). Comparing with the eventual
+pattern adds \(12,20,36\).
+
+\begin{center}
+\begin{tabular}{rrrr@{\qquad\qquad}rrrr}
+\toprule
+ \(a\)&\(\mu(a)\)&\(D\)&\(E\)&\(a\)&\(\mu(a)\)&\(D\)&\(E\)\\
+\midrule
+ 4 & 7 & 2 & 2 & 18 & 345 & 10 & 26\\
+ 6 & 9 & 2 & 2 & 20 & 397 & 14 & 29\\
+ 8 & 61 & 6 & 9 & 22 & 425 & 12 & 28\\
+ 10 & 193 & 6 & 22 & 24 & 497 & 26 & 51\\
+ 12 & 105 & 10 & 17 & 26 & 1129 & 16 & 64\\
+ 14 & 105 & 8 & 16 & 28 & 1217 & 28 & 69\\
+ 16 & 313 & 14 & 32 & 30 & 585 & 18 & 50\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The accompanying Python code evaluated \eqref{eq:game} independently
+of the timing rules for every even \(a\) from \(2\) through \(512\).
+It checked the first \(4096\) rows in every column and the full window
+in Lemma~\ref{lem:certificate} for each proposed preperiod. All tests
+agreed. The largest preperiod in this range, \(185\,596\,865\), occurs
+at \(a=236\), where \(u=23\) has \(m_u=131\,071\).
+The relation \eqref{eq:twice} also agreed with the timing rules for
+all \(1000\) odd \(b\) from \(3\) through \(2001\).
+
+For the fourteen displayed steps there is a further check in Lean.
+The input is an integer whose bit \(n\) gives the proposed value at
+heap \(n\). The checker verifies \eqref{eq:game} throughout the prefix
+needed by Lemma~\ref{lem:certificate}. Induction on \(n\) identifies
+these bits with the actual outcomes. It checks the last mismatch,
+the equality of the two finite windows, and both counts. For \(E\)
+it compares \(n<\mu(a)\) with \(n\) shifted by the first multiple of
+\(3a\) strictly larger than \(\mu(a)\). Thus the comparison always
+lands in the periodic tail. The general results are independent of
+these finite certificates.
+
+\clearpage
+\section{Formal verification}\label{sec:lean}
+
+We used Lean~4.24.0 and pinned Mathlib to the following revision.
+\begin{center}
+\small\href{https://github.com/leanprover-community/mathlib4/commit/f897ebcf72cd16f89ab4577d0c826cd14afaafc7}{\texttt{f897ebcf72cd16f89ab4577d0c826cd14afaafc7}}
+\end{center}
+The function
+\code{Misere.L} is a well-founded Boolean recursion on the heap size.
+The theorem \code{game_spec} connects it to the legal move relation
+and tests explicitly for the existence of a move. The code uses
+\code{Params.t} for \(s-1\). The predicate \code{Val t r} means that
+\(r\) is \(2^t\) times an odd integer.
+
+The following declarations are in the namespace \code{Misere}.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mathematical statement & Lean declaration\\
+\midrule
+Periodicity and minimality & \code{least_eventual_period}\\
+All shifts for positive even steps & \code{eventual_period_iff}\\
+Upper and lower bounds & \code{effective_period}, \code{onset_lower_bound}\\
+Paired updates & \code{Params.odd_update}, \code{Params.paired}\\
+Cycle stabilization & \code{Params.stable_iff}, \code{Params.core_phase}\\
+Exact onset criterion & \code{Params.onset_iff}\\
+Independent finite certificate & \code{window_iff}, \code{exact_window_iff}\\
+Closed forms & \code{power_two_onset}, \code{twice_odd_log}\\
+Table verification & \code{Table.test_sound}, \code{Table.row_04} to \code{row_30}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A clean Lake build compiled all 18 project modules. The axiom audit
+of 172 public theorems found only subsets of \code{propext},
+\code{Classical.choice} and \code{Quot.sound}. A fresh run of Lean's
+kernel replayed 812 declarations over the external dependencies,
+omitting three compiler-generated partial evaluators.
+The logical definition, termination proof and theorems were replayed.
+The table certificates use kernel reduction. The Python source and
+the larger survey lie outside the formalization.
+
+\section{Provenance}
+
+The requester supplied the problem, references, proposed layer and
+zero-column formulas, six-row transitions, parity-change argument and
+odd-heap approach to minimality. OpenAI Codex checked and developed
+the proofs, obtained the paired updates, bounds, timing algorithm and
+closed forms, wrote the Lean project and manuscript, and ran the checks.
+The accompanying \code{PRIOR_ART.md} records the literature search
+and its limitations. This research manuscript has not undergone
+independent human peer review.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{FN} O. Friman and G. Nivasch,
+\href{https://doi.org/10.1016/j.tcs.2021.06.032}{\emph{Some i-Mark games}}.
+Theoret. Comput. Sci. \textbf{885} (2021), 116--124. \arc{2007.00721}.
+\bibitem{NR} G. Nivasch and O. Rubinstein,
+\href{https://doi.org/10.1016/j.tcs.2025.115557}{\emph{A convergence technique
+for the game i-Mark}}. Theoret. Comput. Sci. \textbf{1057} (2025),
+Art. 115557. \arc{2503.23196}.
+\bibitem{S} \'E. Sopena,
+\href{https://doi.org/10.1016/j.tcs.2016.03.002}{\emph{i-Mark: A new subtraction
+division game}}. Theoret. Comput. Sci. \textbf{627} (2016), 90--101.
+\arc{1509.04199v2}, especially \S5.2, Table~2 on p.~16 and Question~(7)
+on p.~17.
+\end{thebibliography}
+\endgroup
+\end{document}

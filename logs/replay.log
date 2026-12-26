@@ -1,0 +1,43 @@
+$ lake env lean --run scripts/Replay.lean
+Omitted generated evaluator Misere.L._unsafe_rec (unsafe=false, partial=true).
+Read Misere.Game (50 declarations)
+Read Misere.Columns (73 declarations)
+Read Misere.Core (88 declarations)
+Read Misere.Transitions (54 declarations)
+Read Misere.Dynamics (55 declarations)
+Read Misere.Orbits (15 declarations)
+Read Misere.Stability (49 declarations)
+Read Misere.Period (13 declarations)
+Read Misere.Minimality (49 declarations)
+Read Misere.Certificate (40 declarations)
+Read Misere.Powers (34 declarations)
+Read Misere.Times (44 declarations)
+Read Misere.Onset (20 declarations)
+Read Misere.TwiceOdd (73 declarations)
+Read Misere.TwiceOddOnset (67 declarations)
+Read Misere (3 declarations)
+Omitted generated evaluator Misere.Table.diff._unsafe_rec (unsafe=false, partial=true).
+Omitted generated evaluator Misere.Table.valid._unsafe_rec (unsafe=false, partial=true).
+Read Misere.Finite (60 declarations)
+Read Misere.Table2 (28 declarations)
+Lean 4.24.0, external base only, trust level 0
+Merged 0 identical theorem copies.
+Confirmed Misere.game_spec
+Confirmed Misere.eventual_periodicity
+Confirmed Misere.effective_period
+Confirmed Misere.least_eventual_period
+Confirmed Misere.eventual_period_iff
+Confirmed Misere.window_iff
+Confirmed Misere.exact_window_iff
+Confirmed Misere.unique_onset
+Confirmed Misere.power_two_onset
+Confirmed Misere.Params.onset_iff
+Confirmed Misere.twice_odd_log
+Confirmed Misere.twice_odd_onset
+Confirmed Misere.onset_lower_bound
+Confirmed Misere.Table.test_sound
+Confirmed Misere.Table.row_04
+Confirmed Misere.Table.row_28
+Kernel replay passed for 812 declarations in 18 project modules.
+
+Exit status 0

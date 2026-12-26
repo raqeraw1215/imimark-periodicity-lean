@@ -1,0 +1,7 @@
+Clean Lake build passed for 18 project modules.
+All 172 public theorems covered by #print axioms.
+1 with dependencies [none]
+11 with dependencies [propext]
+124 with dependencies [propext, Classical.choice, Quot.sound]
+36 with dependencies [propext, Quot.sound]
+Kernel replay passed for 812 declarations in 18 project modules.

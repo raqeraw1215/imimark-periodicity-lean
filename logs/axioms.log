@@ -1,0 +1,300 @@
+$ lake env lean Audit.lean
+def Misere.Move : ℕ → ℕ → ℕ → Prop :=
+fun a n m => 0 < a ∧ a ≤ n ∧ m = n - a ∨ 0 < a ∧ 2 * a ≤ n ∧ m = n - 2 * a ∨ 0 < n ∧ n % 2 = 0 ∧ m = n / 2
+@[irreducible] def Misere.L : ℕ → ℕ → Bool :=
+fun a =>
+  Misere.L._proof_1.fix fun n a_1 =>
+    if h : 0 < a ∧ a ≤ n ∨ 0 < n ∧ n % 2 = 0 then
+      !(((if _h : 0 < a ∧ a ≤ n then a_1 (n - a) ⋯ else false) ||
+            if _h : 0 < a ∧ 2 * a ≤ n then a_1 (n - 2 * a) ⋯ else false) ||
+          if _h : 0 < n ∧ n % 2 = 0 then a_1 (n / 2) ⋯ else false)
+    else false
+def Misere.X : ℕ → ℕ → ℕ → Prop :=
+fun a r k => Misere.L a (k * a + r) = true
+def Misere.Profile : ℕ → ℕ → Prop :=
+fun t k => 3 * 2 ^ t ≤ k + 2 ∧ k % 3 = 1 ∨ k + 4 < 3 * 2 ^ t ∧ k % 3 = if t % 2 = 1 then 0 else 2
+def Misere.Val : ℕ → ℕ → Prop :=
+fun t r => ∃ m, m % 2 = 1 ∧ r = 2 ^ t * m
+def Misere.zeroPhase : ℕ → ℕ :=
+fun t => if t % 2 = 0 then 1 else 2
+structure Misere.Params.EvenBlock (P : Misere.Params) (u : Fin P.b) (i : ℕ) : Prop
+number of parameters: 3
+fields:
+  Misere.Params.EvenBlock.zero : ¬P.Y u (6 * i)
+  Misere.Params.EvenBlock.one : P.Y u (6 * i + 1) ↔ P.A u (i - 1)
+  Misere.Params.EvenBlock.two : P.Y u (6 * i + 2) ↔ ¬P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i + 1)
+  Misere.Params.EvenBlock.three : ¬P.Y u (6 * i + 3)
+  Misere.Params.EvenBlock.five : P.Y u (6 * i + 5) ↔ ¬P.A u i
+  Misere.Params.EvenBlock.step : P.A u i ↔ P.Y (P.T u) (3 * i + 1) ∨ P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i + 2)
+constructor:
+  Misere.Params.EvenBlock.mk {P : Misere.Params} {u : Fin P.b} {i : ℕ} (zero : ¬P.Y u (6 * i))
+    (one : P.Y u (6 * i + 1) ↔ P.A u (i - 1)) (two : P.Y u (6 * i + 2) ↔ ¬P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i + 1))
+    (three : ¬P.Y u (6 * i + 3)) (five : P.Y u (6 * i + 5) ↔ ¬P.A u i)
+    (step : P.A u i ↔ P.Y (P.T u) (3 * i + 1) ∨ P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i + 2)) : P.EvenBlock u i
+structure Misere.Params.OddBlock (P : Misere.Params) (u : Fin P.b) (i : ℕ) : Prop
+number of parameters: 3
+fields:
+  Misere.Params.OddBlock.zero : P.Y u (6 * i) ↔ ¬P.A u (i - 1)
+  Misere.Params.OddBlock.one : P.Y u (6 * i + 1) ↔ P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i)
+  Misere.Params.OddBlock.two : ¬P.Y u (6 * i + 2)
+  Misere.Params.OddBlock.three : P.Y u (6 * i + 3) ↔ ¬P.A u i
+  Misere.Params.OddBlock.five : ¬P.Y u (6 * i + 5)
+  Misere.Params.OddBlock.step : P.A u i ↔ P.Y (P.T u) (3 * i + 1) ∨ P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i)
+constructor:
+  Misere.Params.OddBlock.mk {P : Misere.Params} {u : Fin P.b} {i : ℕ} (zero : P.Y u (6 * i) ↔ ¬P.A u (i - 1))
+    (one : P.Y u (6 * i + 1) ↔ P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i)) (two : ¬P.Y u (6 * i + 2))
+    (three : P.Y u (6 * i + 3) ↔ ¬P.A u i) (five : ¬P.Y u (6 * i + 5))
+    (step : P.A u i ↔ P.Y (P.T u) (3 * i + 1) ∨ P.A u (i - 1) ∧ ¬P.Y (P.T u) (3 * i)) : P.OddBlock u i
+def Misere.ExactOnset : ℕ → ℕ → Prop :=
+fun a N => Misere.PeriodFrom a (3 * a) N ∧ ∀ M < N, ∀ (p : ℕ), 0 < p → ¬Misere.PeriodFrom a p M
+def Misere.Table.Entry : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun a N d e =>
+  Misere.ExactOnset a N ∧
+    Misere.Table.diff (Misere.L a) (3 * a) N = d ∧ Misere.Table.diff (Misere.L a) (Misere.Table.toTail a N) N = e
+def Misere.Table.toTail : ℕ → ℕ → ℕ :=
+fun a N => N + (3 * a - N % (3 * a))
+def Misere.Table.test : ℕ → ℕ → ℕ → ℕ → ℕ → Bool :=
+fun a N d e w =>
+  have width := Misere.stop a N - N;
+  Misere.Table.valid a w (Misere.stop a N + 3 * a) &&
+          Misere.Table.part w N width == Misere.Table.part w (N + 3 * a) width &&
+        Misere.Table.bit w (N - 1) != Misere.Table.bit w (N - 1 + 3 * a) &&
+      Misere.Table.diff (Misere.Table.bit w) (3 * a) N == d &&
+    Misere.Table.diff (Misere.Table.bit w) (Misere.Table.toTail a N) N == e
+Misere.game_spec (a n : ℕ) :
+  Misere.L a n = true ↔ (∃ m, Misere.Move a n m) ∧ ∀ (m : ℕ), Misere.Move a n m → Misere.L a m = false
+Misere.lower_column {a t r : ℕ} (hd : 2 ^ (t + 1) ∣ a) (hr : r < a) (v : Misere.Val t r) (k : ℕ) :
+  Misere.X a r k ↔ Misere.Profile t k
+Misere.zero_column {a t : ℕ} (v : Misere.Val (t + 1) a) (k : ℕ) : Misere.X a 0 k ↔ k % 3 = Misere.zeroPhase t
+Misere.Params.half_core_iff (P : Misere.Params) (u : Fin P.b) (k : ℕ) :
+  P.d ∣ Misere.halfRes P.a (P.d * ↑u) k ↔ k % 2 = ↑u % 2
+Misere.Params.even_block (P : Misere.Params) (u : Fin P.b) (hu : ↑u % 2 = 0) {i : ℕ} (hi : P.q ≤ i) : P.EvenBlock u i
+Misere.Params.odd_block (P : Misere.Params) (u : Fin P.b) (hu : ↑u % 2 = 1) {i : ℕ} (hi : P.q ≤ i) : P.OddBlock u i
+Misere.Params.odd_update (P : Misere.Params) (u : Fin P.b) {i : ℕ} (hi : P.q ≤ i) :
+  P.A u (2 * i + 1) ↔ P.A (P.T u) i ∨ P.Cross u ∧ P.A u (2 * i)
+Misere.Params.paired (P : Misere.Params) (u : Fin P.b) {i : ℕ} (hi : P.q ≤ i) : P.A u (2 * i + 2) ↔ P.A u (2 * i + 1)
+Misere.Params.core_phase (P : Misere.Params) {u : Fin P.b} (hu : 0 < ↑u) :
+  ∃ c, (c = true ↔ P.Seed u) ∧ ∀ k ≥ 6 * P.horizon, P.Y u k ↔ k % 3 = P.phase u c
+Misere.Params.column_phase (P : Misere.Params) {r : ℕ} (hr : r < P.a) :
+  ∃ j < 3, ∀ k ≥ 6 * P.horizon, Misere.X P.a r k ↔ k % 3 = j
+Misere.effective_period {a t b : ℕ} (hb : Odd b) (ha : a = 2 ^ (t + 1) * b) (n : ℕ) :
+  n ≥ 6 * a * b * 2 ^ (b - 1) * (2 ^ (t + 1) + 1) → Misere.L a (n + 3 * a) = Misere.L a n
+Misere.eventual_periodicity (a : ℕ) (ha : 4 ≤ a) (he : Even a) : ∃ N, ∀ n ≥ N, Misere.L a (n + 3 * a) = Misere.L a n
+Misere.odd_word_periods {c : ℕ} (hc : 0 < c) (d : ℕ) :
+  (∃ M, ∀ m ≥ M, Misere.L (2 * c) (2 * (m + d) + 1) = Misere.L (2 * c) (2 * m + 1)) ↔ 3 * c ∣ d
+Misere.least_eventual_period (a : ℕ) (ha : 4 ≤ a) (he : Even a) :
+  (∃ N, ∀ n ≥ N, Misere.L a (n + 3 * a) = Misere.L a n) ∧
+    ∀ (p : ℕ), 0 < p → (∃ N, ∀ n ≥ N, Misere.L a (n + p) = Misere.L a n) → 3 * a ∣ p
+Misere.eventual_period_iff (a p : ℕ) (ha : 0 < a) (he : Even a) :
+  (∃ N, ∀ n ≥ N, Misere.L a (n + p) = Misere.L a n) ↔ 3 * a ∣ p
+Misere.unique_onset (a : ℕ) (ha : 0 < a) (he : Even a) : ∃! N, Misere.ExactOnset a N
+Misere.window_iff {a : ℕ} (ha : 0 < a) (N : ℕ) :
+  Misere.PeriodFrom a (3 * a) N ↔ ∀ (n : ℕ), N ≤ n → n < Misere.stop a N → Misere.L a (n + 3 * a) = Misere.L a n
+Misere.exact_window_iff {a m : ℕ} (ha : 0 < a) :
+  Misere.ExactOnset a (m + 1) ↔
+    Misere.L a (m + 3 * a) ≠ Misere.L a m ∧
+      ∀ (n : ℕ), m + 1 ≤ n → n < Misere.stop a (m + 1) → Misere.L a (n + 3 * a) = Misere.L a n
+Misere.power_two_onset (t : ℕ) :
+  have a := 2 ^ (t + 2);
+  Misere.ExactOnset a (3 * a * (a - 3) / 2 + 1)
+Misere.Params.onset_iff (P : Misere.Params) (N : ℕ) :
+  Misere.PeriodFrom P.a (3 * P.a) N ↔
+    (∀ (n : ℕ), N ≤ n → n < P.prefixEnd → Misere.L P.a (n + 3 * P.a) = Misere.L P.a n) ∧
+      ∀ (u : Fin P.b), 0 < ↑u → ∀ (m : ℕ), P.Start u m → P.q < m → P.candidate u m < N
+Misere.twice_odd_onset {b h t : ℕ} (hb : Odd b) (lo : 2 ^ (h + 1) ≤ b - 1) (hi : b - 1 < 2 ^ (h + 2))
+  (ht : Misere.Val t (b - 1)) :
+  Misere.ExactOnset (2 * b) ((6 * ((2 ^ h * if t % 2 = 1 then 1 else 2) - 1) + 1) * (2 * b) + 2 * (b - 2 ^ (h + 1)) + 1)
+Misere.twice_odd_log {b t : ℕ} (hb : Odd b) (hb' : 3 ≤ b) (ht : Misere.Val t (b - 1)) :
+  have h := (b - 1).log2 - 1;
+  Misere.ExactOnset (2 * b) ((6 * Misere.switchTime h t + 1) * (2 * b) + 2 * (b - 2 ^ (h + 1)) + 1)
+Misere.onset_lower_bound {a p N : ℕ} (ha : 4 ≤ a) (he : Even a) (hp : 0 < p) (h : Misere.PeriodFrom a p N) : a + 3 ≤ N
+Misere.Table.test_sound {a N d e : ℕ} (w : ℕ) (ha : 0 < a) (hN : 0 < N) (h : Misere.Table.test a N d e w = true) :
+  Misere.Table.Entry a N d e
+Misere.Table.row_04 : Misere.Table.Entry 4 7 2 2
+Misere.Table.row_06 : Misere.Table.Entry 6 9 2 2
+Misere.Table.row_08 : Misere.Table.Entry 8 61 6 9
+Misere.Table.row_10 : Misere.Table.Entry 10 193 6 22
+Misere.Table.row_12 : Misere.Table.Entry 12 105 10 17
+Misere.Table.row_14 : Misere.Table.Entry 14 105 8 16
+Misere.Table.row_16 : Misere.Table.Entry 16 313 14 32
+Misere.Table.row_18 : Misere.Table.Entry 18 345 10 26
+Misere.Table.row_20 : Misere.Table.Entry 20 397 14 29
+Misere.Table.row_22 : Misere.Table.Entry 22 425 12 28
+Misere.Table.row_24 : Misere.Table.Entry 24 497 26 51
+Misere.Table.row_26 : Misere.Table.Entry 26 1129 16 64
+Misere.Table.row_28 : Misere.Table.Entry 28 1217 28 69
+Misere.Table.row_30 : Misere.Table.Entry 30 585 18 50
+'Misere.move_lt' depends on axioms: [propext, Quot.sound]
+'Misere.L_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.game_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.half_column' depends on axioms: [propext, Quot.sound]
+'Misere.halfRes_lt' depends on axioms: [propext, Quot.sound]
+'Misere.column_parity' depends on axioms: [propext]
+'Misere.row_div' depends on axioms: [propext, Quot.sound]
+'Misere.row_sub' depends on axioms: [propext, Quot.sound]
+'Misere.column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.even_column_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.odd_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.mod_six_cases' depends on axioms: [propext, Quot.sound]
+'Misere.val_iff' depends on axioms: [propext, Quot.sound]
+'Misere.Val.pos' depends on axioms: [propext, Quot.sound]
+'Misere.Val.even' depends on axioms: [propext, Quot.sound]
+'Misere.Val.halve' depends on axioms: [propext, Quot.sound]
+'Misere.Val.add' depends on axioms: [propext, Quot.sound]
+'Misere.halfRes_val' depends on axioms: [propext, Quot.sound]
+'Misere.lower_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.profile_late' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.zero_column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.q_pos' depends on axioms: [propext]
+'Misere.Params.d_pos' depends on axioms: [propext]
+'Misere.Params.b_pos' depends on axioms: [propext, Quot.sound]
+'Misere.Params.a_pos' depends on axioms: [propext, Quot.sound]
+'Misere.Params.d_eq' depends on axioms: [propext]
+'Misere.Params.val_a' depends on axioms: [propext]
+'Misere.Params.even_a' depends on axioms: [propext, Quot.sound]
+'Misere.Params.d_dvd_a' depends on axioms: [propext]
+'Misere.Params.of_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.residue_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.classify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.T_val' depends on axioms: [propext, Quot.sound]
+'Misere.Params.T_double' depends on axioms: [propext, Quot.sound]
+'Misere.Params.T_pos' depends on axioms: [propext, Quot.sound]
+'Misere.Params.T_zero' depends on axioms: [propext, Quot.sound]
+'Misere.Params.Y_separated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.half_eq' depends on axioms: [propext, Quot.sound]
+'Misere.Params.numerator_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.half_same' depends on axioms: [propext, Quot.sound]
+'Misere.Params.half_other' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.half_core_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.half_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.Y_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.even_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.transition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.paired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.latch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.phase_lt' does not depend on any axioms
+'Misere.Params.block_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.fixed_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.iter_pos' depends on axioms: [propext, Quot.sound]
+'Misere.Params.cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.iter_mod' depends on axioms: [propext, Quot.sound]
+'Misere.Params.reach' depends on axioms: [propext, Quot.sound]
+'Misere.tick_add_one' depends on axioms: [propext]
+'Misere.tick_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.tick_succ' depends on axioms: [propext, Quot.sound]
+'Misere.le_tick' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.weight_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.weight_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.cross_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.seed_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.detects' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.propagate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.stays_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.on_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.propagate_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.horizon_ge' depends on axioms: [propext, Quot.sound]
+'Misere.Params.seeded_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.stable_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.core_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.column_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.row_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.bound_eq' depends on axioms: [propext]
+'Misere.Params.period_from' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.effective_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.periodic_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.eventual_periodicity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.odd_heap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.odd_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.odd_word_periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.even_period_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.half_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.multiple_wins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.no_odd_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.period_dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.least_eventual_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.PeriodFrom.mul' depends on axioms: [propext, Quot.sound]
+'Misere.PeriodFrom.transfer' depends on axioms: [propext, Quot.sound]
+'Misere.exact_of_last' depends on axioms: [propext, Quot.sound]
+'Misere.exact_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.exact_window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.profile_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.a_eq' depends on axioms: [propext]
+'Misere.Params.q_le_a' depends on axioms: [propext, Quot.sound]
+'Misere.Params.last_val' depends on axioms: [propext, Quot.sound]
+'Misere.Params.last_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.lower_settled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.exact_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.power_two_onset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.first_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.start_min' depends on axioms: [propext, Quot.sound]
+'Misere.Params.start_unique' depends on axioms: [propext, Quot.sound]
+'Misere.Params.seed_next' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.times_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.first_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.start_cross_on' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.start_cross_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.start_from_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.start_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.candidate_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.phase_from_start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.off_phase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.onset_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Val.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.row_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.delay_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.unit_q' depends on axioms: [propext]
+'Misere.Params.unit_d' depends on axioms: [propext]
+'Misere.Params.odd_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_not_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.even_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.even_one_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.never_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.even_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.never_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.even_always' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.row_after' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.copy_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.delay_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.delay_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.dominant_delay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.twice_jump' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.odd_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.twice_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Params.exact_twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.twice_odd_onset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.twice_odd_log' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.onset_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.eventual_period_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.unique_onset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.valid_at' depends on axioms: [propext, Quot.sound]
+'Misere.Table.valid_sound' depends on axioms: [propext, Quot.sound]
+'Misere.Table.diff_congr' depends on axioms: [propext, Quot.sound]
+'Misere.Table.tail_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.part_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.test_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_04' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_06' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_08' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_24' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_26' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Misere.Table.row_30' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Exit status 0

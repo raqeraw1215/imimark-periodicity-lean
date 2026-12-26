@@ -1,0 +1,63 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,booktabs,xcolor,microtype}
+\definecolor{ink}{HTML}{173753}
+\definecolor{link}{HTML}{145978}
+\definecolor{good}{HTML}{065847}
+\definecolor{risk}{HTML}{862B20}
+\usepackage[colorlinks=true,urlcolor=link,pdftitle={Verification record for Sopena's Question (7)}]{hyperref}
+\newcommand{\tagline}[3]{\par\medskip\noindent\colorbox{#1!9}{%
+\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small\textcolor{#1}{\textbf{#2}}\quad #3}}\par}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries\color{ink}Verification record for Sopena's Question (7)\par}
+\medskip
+{\small Mis\`ere integral subtraction and division \quad$\cdot$\quad 26 December 2026}
+\end{center}
+
+\section*{Scope}
+The mathematical proof concerns the single-heap game with legal subtractions
+\(a,2a\), exact halving of a positive even heap and winning terminals.
+For every even \(a\ge4\), the positive eventual periods are exactly the
+multiples of \(3a\). The least onset is positive. The project also supplies
+an exact finite test, timing rules and two families of closed formulas.
+
+\section*{Evidence}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{.27\linewidth}p{.67\linewidth}@{}}
+\toprule
+Check & Recorded outcome\\
+\midrule
+Lean 4.24.0 & Lake rebuilt all 18 project modules cleanly.\\
+Public statements & All 172 public theorems use at most the three standard axioms listed in the accompanying log.\\
+Kernel replay & 812 logical declarations rechecked over the external base.
+Three generated runtime evaluators were omitted.\\
+Published observations & All fourteen preperiods and both counts per row were
+proved using the recurrence and the finite window lemma.\\
+Broader comparison & 256 even steps through 512 were checked by direct
+evaluation against the cycle method.\\
+\bottomrule
+\end{tabular}
+
+\section*{Checks on the argument}
+\tagline{risk}{Risk}{A stretch of repeated outcomes can end much later.
+At \(a=44\), the last mismatch seen in 5000 rows is at 134,976.
+The actual last mismatch is at 270,128.}
+\tagline{good}{Resolution}{For a proposed onset \(N\), equality at shifts
+by \(3a\) is checked over \(N\le n<\max(2N,N+2a)+3a\). Induction
+then compares heaps \(6a\) apart so that their halves are \(3a\) apart.}
+\tagline{ink}{Boundary cases}{Column zero is handled separately. The block
+proof uses input phases only for lower valuations. A positive path around a
+cycle ensures that a true state reaches a parity change after its threshold.}
+
+\section*{Limits}
+The project uses the Lean kernel with pinned external dependencies. The
+additional replay uses the same kernel. There is no independent human review
+or separate model verdict. The Python and browser programs are tested
+implementations. The full proof map, test details and search limits are in
+the accompanying project.
+\end{document}
